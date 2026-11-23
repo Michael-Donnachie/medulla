@@ -1158,6 +1158,30 @@ namespace cuts
     REGISTER_CUT_SCOPE(RegistrationScope::Both, single_gore_observed_cut, single_gore_observed_cut);
 
     /**
+     * @brief Apply a cut requiring zero gOres (photons or electrons) above
+     * threshold, regardless of primary classification.
+     * @details Counts all particles (primary or otherwise) identified as a
+     * photon or an electron with kinetic energy (ke) at or above
+     * @p params[0], and requires the combined count to be zero. This is the
+     * inclusive gOre veto counterpart of @ref single_gore_observed_cut, and is
+     * equivalent to requiring both photon_multiplicity_inclusive and
+     * electron_multiplicity_inclusive to be zero.
+     * @tparam T the type of interaction (true or reco).
+     * @param obj the interaction to select on.
+     * @param params a single-element vector whose entry is the minimum kinetic
+     * energy (in MeV) for a gOre to cause a veto. Defaults to 25 MeV.
+     * @return true if the interaction has no gOres above threshold.
+     */
+    template<class T>
+    bool no_gore_inclusive(const T & obj, std::vector<double> params={25.0,})
+    {
+        size_t gore_multiplicity = particle_multiplicity_inclusive(obj, 0, pvars::kPhoton, params)
+                                 + particle_multiplicity_inclusive(obj, 0, pvars::kElectron, params);
+        return gore_multiplicity == 0;
+    }
+    REGISTER_CUT_SCOPE(RegistrationScope::Both, no_gore_inclusive, no_gore_inclusive);
+
+    /**
      * @brief Apply a cut requiring exactly one semantic shower by kinetic
      * energy.
      * @details Counts all particles (primary or otherwise) whose semantic type

@@ -92,11 +92,11 @@ branch = [
     { name = "electron_multiplicity_inclusive",         type = "both", parameters = ["@electron_threshold"]},
     { name = "pion_multiplicity_inclusive",             type = "both", parameters = [ "@pion_threshold" ]},
     { name = "proton_multiplicity_inclusive",           type = "both", parameters = [ "@proton_threshold" ]},
-    { name = "muon_multiplicity_inclusive",             type = "both", parameters = ["@muon_threshold"]},
-    { name = "one_or_two_photon_observed_cut",              type = "true",  parameters = [ "@photon_threshold"  ] },
-    { name = "no_electrons_inclusive",                  type = "true",  parameters = [ "@electron_threshold" ]},
-    { name = "no_charged_pions_inclusive",              type = "true",  parameters = [ "@pion_threshold" ]},
-    { name = "no_muon_inclusive",                       type = "true",  parameters = [ "@muon_threshold" ]},
+    { name = "muon_multiplicity_inclusive",             type = "both", parameters = [ "@muon_threshold"]},
+    { name = "one_or_two_photon_observed_cut",          type = "true", parameters = [ "@photon_threshold"  ] },
+    { name = "no_electrons_inclusive",                  type = "true", parameters = [ "@electron_threshold" ]},
+    { name = "no_charged_pions_inclusive",              type = "true", parameters = [ "@pion_threshold" ]},
+    { name = "no_muon_inclusive",                       type = "true", parameters = [ "@muon_threshold" ]},
 
     
     #leading shower
