@@ -1,0 +1,188 @@
+# Second shower veto: training sample.
+#
+# Two trees from the same pass over the files:
+#   reco_one_gore    (tree A) the selected single-gOre interactions, with the leading gOre's
+#                    first interaction point (FIP) >= fiducial_margin from every wall and
+#                    start z < fip_z_max.
+#   veto_candidates  (tree B) one row per shower-like reco particle (photon/electron PID or
+#                    shower semantic type, KE >= candidate_ke_min) in EVERY reco interaction,
+#                    with no interaction cuts, plus the truth of the true particle it is
+#                    matched to (match_ids[0]).
+#
+# Join in Python on (Run, Subrun, Evt). The selected shower itself is the row of B with
+# reco_particle_id == reco_leading_gore_id; candidates are the rows with
+# reco_particle_interaction_id != reco_interaction_id. Label a candidate as "same neutrino"
+# when true_particle_nu_id == true_neutrino_id (>= 0) of the selected interaction.
+
+[parameters]
+photon_threshold = 10.0
+electron_threshold = 10.0
+muon_threshold = 25.0
+pion_threshold = 25.0
+proton_threshold = 25.0
+mctruth_threshold = 0.0     # KE threshold (MeV) for the GENIE-level *_srtruth counters
+fiducial_margin = 20.0      # leading gOre FIP must be at least this far (cm) from every wall
+fip_z_max = 450.0           # and have start z below this (cm)
+candidate_ke_min = 0.0      # KE threshold (MeV) for a veto candidate shower
+
+[general]
+output = "/exp/sbnd/data/users/mdonnach/medulla_produce/inclusive_1g/test_new_definition/second_shower_veto_AR23"   # medulla appends .root
+primfn = "default_primary_classification"
+pidfn = "default_pid"
+fsthresh = [
+    "@photon_threshold",
+    "@electron_threshold",
+    "@muon_threshold",
+    "@pion_threshold",
+    "@proton_threshold",
+]
+
+[[include_samples]]
+file = "common/osc.toml"
+keys = [
+    "sbnd_ar23p_mc1e20"
+]
+enable = [
+    "sbnd_ar23p_mc1e20"
+]
+
+
+[[tree]]  # A: exactly one gOre, leading gOre FIP fiducial (20 cm from each wall, z < 450 cm)
+name = "reco_one_gore"
+sim_only = false
+add_systematics = false
+mode = "reco"
+cut = [
+    { name = "single_gore_observed_cut",              type = "reco",  parameters = [ "@photon_threshold"  ] },
+    { name = "no_muon_inclusive",                     type = "reco",  parameters = [ "@muon_threshold" ]},
+    { name = "leading_gore_fip_fiducial_cut",         type = "reco",  parameters = [ "@fiducial_margin", "@fip_z_max" ]},
+    { name = "valid_flashmatch",                      type = "reco"},
+]
+branch = [
+    #mctruth
+    { name = "cc",                             type = "mctruth" },
+    { name = "interaction_mode",               type = "mctruth" },
+    { name = "interaction_type",               type = "mctruth" },
+    { name = "neutrino_energy",                type = "mctruth" },
+    { name = "neutrino_id",                    type = "true" },
+    { name = "nelectrons_srtruth",       type = "mctruth", parameters = [ "@mctruth_threshold" ]},
+    { name = "nmuons_srtruth",           type = "mctruth", parameters = [ "@mctruth_threshold" ]},
+    { name = "npi0s_srtruth",            type = "mctruth", parameters = [ "@mctruth_threshold" ]},
+    { name = "npions_srtruth",           type = "mctruth", parameters = [ "@mctruth_threshold" ]},
+    { name = "netas_srtruth",            type = "mctruth", parameters = [ "@mctruth_threshold" ]},
+    { name = "nprotons_srtruth",         type = "mctruth", parameters = [ "@mctruth_threshold" ]},
+    { name = "nphotons_srtruth",         type = "mctruth", parameters = [ "@mctruth_threshold" ]},
+
+    #interaction
+    { name = "interaction_id",                          type = "both"},
+    { name = "photon_multiplicity",           type = "both", parameters = [ "@photon_threshold" ]},
+    { name = "electron_multiplicity",         type = "both", parameters = ["@electron_threshold"]},
+    { name = "pion_multiplicity",             type = "both", parameters = [ "@pion_threshold" ]},
+    { name = "proton_multiplicity",           type = "both", parameters = [ "@proton_threshold" ]},
+    { name = "muon_multiplicity",             type = "both", parameters = ["@muon_threshold"]},
+    { name = "neutrino",                                type = "true"},
+    { name = "is_dirt" ,                                type = "true"},
+    #positioning
+    { name = "vertex_x",                                type = "both"},
+    { name = "vertex_y",                                type = "both"},
+    { name = "vertex_z",                                type = "both"},
+
+    #interaction (inclusive)
+    { name = "photon_multiplicity_inclusive",           type = "both", parameters = [ "@photon_threshold" ]},
+    { name = "electron_multiplicity_inclusive",         type = "both", parameters = ["@electron_threshold"]},
+    { name = "pion_multiplicity_inclusive",             type = "both", parameters = [ "@pion_threshold" ]},
+    { name = "proton_multiplicity_inclusive",           type = "both", parameters = [ "@proton_threshold" ]},
+    { name = "muon_multiplicity_inclusive",             type = "both", parameters = ["@muon_threshold"]},
+    { name = "shower_multiplicity_inclusive",           type = "both", parameters = [ "@photon_threshold" ]},
+
+    #leading gore
+    #identifiers for the join with veto_candidates
+    { name = "id",                  type = "reco_particle",     selector = "leading_gore"},
+    { name = "iou",                 type = "reco_particle",     selector = "leading_gore"},
+    { name = "part_size",           type = "reco_particle",     selector = "leading_gore"},
+    #energy
+    { name = "primary_classification", type="both_particle",    selector = "leading_gore"},
+    { name = "ke",                  type = "both_particle",     selector = "leading_gore" },
+    { name = "p",                   type = "both_particle",     selector = "leading_gore"},
+    { name = "px",                  type = "both_particle",     selector = "leading_gore"},
+    { name = "py",                  type = "both_particle",     selector = "leading_gore"},
+    { name = "pz",                  type = "both_particle",     selector = "leading_gore"},
+    { name = "start_dedx",          type = "reco_particle",     selector = "leading_gore"},
+    #positioning
+    { name = "start_x",             type = "both_particle",     selector = "leading_gore" },
+    { name = "start_y",             type = "both_particle",     selector = "leading_gore" },
+    { name = "start_z",             type = "both_particle",     selector = "leading_gore" },
+    { name = "end_x",               type = "both_particle",     selector = "leading_gore" },
+    { name = "end_y",               type = "both_particle",     selector = "leading_gore" },
+    { name = "end_z",               type = "both_particle",     selector = "leading_gore" },
+    { name = "start_dir_x",         type = "both_particle",     selector = "leading_gore" },
+    { name = "start_dir_y",         type = "both_particle",     selector = "leading_gore" },
+    { name = "start_dir_z",         type = "both_particle",     selector = "leading_gore" },
+    #shape
+    { name = "number_fragments",    type ="both_particle",      selector = "leading_gore"},
+    { name = "start_straightness",  type = "reco_particle",     selector = "leading_gore"},
+    { name = "axial_spread",        type = "reco_particle",     selector = "leading_gore"},
+    { name = "directional_spread",  type = "reco_particle",     selector = "leading_gore"},
+    { name = "vertex_distance",     type = "reco_particle",     selector = "leading_gore"},
+    #identifiers
+    { name = "semantic_type",       type ="both_particle",      selector = "leading_gore"},
+    { name = "photon_softmax",      type = "reco_particle",     selector = "leading_gore"},
+    { name = "electron_softmax",    type = "reco_particle",     selector = "leading_gore"},
+    { name = "pid",                 type = "both_particle",     selector = "leading_gore"},
+
+    #leading proton / muon / charged pion
+    { name = "ke",                  type = "both_particle",     selector = "leading_proton"},
+    { name = "ke",                  type = "both_particle",     selector = "leading_muon"},
+    { name = "ke",                  type = "both_particle",     selector = "leading_pion"},
+]
+
+[[tree]]  # B: every shower-like reco particle in every reco interaction (no interaction cuts)
+name = "veto_candidates"
+sim_only = false
+add_systematics = false
+mode = "reco"
+cut = [
+    { name = "shower_like",                           type = "reco_particle",  parameters = [ "@candidate_ke_min" ]},
+]
+branch = [
+    #reco particle
+    { name = "id",                  type = "reco_particle" },   # SPINE particle ID (unique in the event)
+    { name = "interaction_id",      type = "reco_particle" },   # parent reco interaction
+    { name = "iou",                 type = "reco_particle" },   # IoU with the matched true particle
+    { name = "part_size",           type = "reco_particle" },   # number of space points
+    { name = "ke",                  type = "reco_particle" },
+    { name = "pid",                 type = "reco_particle" },
+    { name = "semantic_type",       type = "reco_particle" },
+    { name = "primary_classification", type = "reco_particle" },
+    { name = "photon_softmax",      type = "reco_particle" },
+    { name = "electron_softmax",    type = "reco_particle" },
+    { name = "primary_softmax",     type = "reco_particle" },
+    { name = "start_x",             type = "reco_particle" },
+    { name = "start_y",             type = "reco_particle" },
+    { name = "start_z",             type = "reco_particle" },
+    { name = "end_x",               type = "reco_particle" },
+    { name = "end_y",               type = "reco_particle" },
+    { name = "end_z",               type = "reco_particle" },
+    { name = "start_dir_x",         type = "reco_particle" },
+    { name = "start_dir_y",         type = "reco_particle" },
+    { name = "start_dir_z",         type = "reco_particle" },
+    { name = "start_dedx",          type = "reco_particle" },
+    { name = "start_straightness",  type = "reco_particle" },
+    { name = "axial_spread",        type = "reco_particle" },
+    { name = "directional_spread",  type = "reco_particle" },
+    { name = "number_fragments",    type = "reco_particle" },
+
+    #matched true particle (follows the reco particle's match_ids[0])
+    { name = "id",                  type = "true_particle" },
+    { name = "nu_id",               type = "true_particle" },   # -1 = not from a neutrino (cosmic)
+    { name = "interaction_id",      type = "true_particle" },
+    { name = "pdg_code",            type = "true_particle" },
+    { name = "parent_pdg_code",     type = "true_particle" },
+    { name = "ancestor_pdg_code",   type = "true_particle" },
+    { name = "part_size",           type = "true_particle" },   # for purity = IoU (r + t) / ((1 + IoU) r)
+    { name = "ke",                  type = "true_particle" },
+    { name = "start_x",             type = "true_particle" },
+    { name = "start_y",             type = "true_particle" },
+    { name = "start_z",             type = "true_particle" },
+    { name = "primary_classification", type = "true_particle" },
+]

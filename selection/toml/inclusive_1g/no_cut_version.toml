@@ -42,12 +42,12 @@ enable = [
 
 
 [[tree]]  #True single photon selection
-name = "single_photon_true"
+name = "some_gOre"
 sim_only = true
 add_systematics = false
-mode = "true"
+mode = "reco"
 cut = [
-    { name = "!no_gore_inclusive",              type = "true",  parameters = [ "@photon_threshold"  ] },
+    { name = "!no_gore_inclusive",              type = "reco",  parameters = [ "@photon_threshold"  ] },
 ]
 branch = [
     #mctruth

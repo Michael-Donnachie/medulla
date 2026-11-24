@@ -215,5 +215,28 @@ namespace pcuts
         return pvars::semantic_type(p) == static_cast<int>(params[0]);
     }
     REGISTER_CUT_SCOPE(RegistrationScope::BothParticle, is_semantic_type, is_semantic_type);
+
+    /**
+     * @brief Check if the particle is shower-like and above a kinetic energy
+     * threshold.
+     * @details A particle is shower-like if its PID is photon or electron
+     * (a gOre) OR its semantic type is shower (0). Taking either definition
+     * keeps showers where the PID and the semantic segmentation disagree.
+     * Used to pick the candidate showers for the second shower veto.
+     * @tparam T the type of particle (true or reco).
+     * @param p the particle to check.
+     * @param params a single-element vector whose entry is the minimum kinetic
+     * energy (MeV). Defaults to 0 (no threshold).
+     * @return true if the particle is shower-like with ke >= params[0].
+     */
+    template<class T>
+    bool shower_like(const T & p, std::vector<double> params={0.0,})
+    {
+        const double ke_min = params.empty() ? 0.0 : params[0];
+        const int pid = static_cast<int>(pvars::pid(p));
+        const bool gore = (pid == pvars::kPhoton || pid == pvars::kElectron);
+        return (gore || pvars::semantic_type(p) == 0) && pvars::ke(p) >= ke_min;
+    }
+    REGISTER_CUT_SCOPE(RegistrationScope::BothParticle, shower_like, shower_like);
 }
 #endif // PARTICLE_CUTS_H

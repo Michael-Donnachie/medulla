@@ -397,6 +397,33 @@ namespace cuts
     REGISTER_CUT_SCOPE(RegistrationScope::Both, contained_gore_fip_cut, contained_gore_fip_cut);
 
     /**
+     * @brief Require the leading gOre's first interaction point (FIP) to be
+     * inside a fiducial volume, with an extra upper limit on z.
+     * @details The leading gOre's start point must be at least @p params[0]
+     * from every TPC face (see @ref pcuts::fip_contained) and have
+     * z < @p params[1]. Unlike @ref contained_gore_fip_cut there is no KE
+     * threshold: the leading gOre is always checked, and only the leading gOre
+     * is checked. Interactions with no gOre fail.
+     * @tparam T the type of interaction (true or reco).
+     * @param obj the interaction to select on.
+     * @param params two entries: the inset margin from every face (cm) and the
+     * maximum start z (cm), e.g. parameters = [ 20.0, 450.0 ].
+     * @return true if the leading gOre exists and its FIP is fiducial.
+     */
+    template<class T>
+    bool leading_gore_fip_fiducial_cut(const T & obj, std::vector<double> params)
+    {
+        if(params.size() != 2)
+            throw std::invalid_argument("leading_gore_fip_fiducial_cut requires two parameters: the inset margin (cm) and the maximum start z (cm).");
+        size_t lead_gore_index = selectors::leading_gore(obj);
+        if(lead_gore_index == kNoMatch)
+            return false;
+        const auto & lead_gore = obj.particles[lead_gore_index];
+        return pcuts::fip_contained(lead_gore, {params[0]}) && lead_gore.start_point[2] < params[1];
+    }
+    REGISTER_CUT_SCOPE(RegistrationScope::Both, leading_gore_fip_fiducial_cut, leading_gore_fip_fiducial_cut);
+
+    /**
      * @brief Apply a cut to select dirt interactions (vertex outside the TPC).
      * @details Classifies an interaction as a "dirt" event if its vertex lies
      * outside the nominal SBND TPC boundaries, as defined by the constants

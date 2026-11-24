@@ -160,7 +160,68 @@ namespace pvars
     {
         return p.depositions_g4_sum;
     }
-    REGISTER_VAR_SCOPE(RegistrationScope::TrueParticle, total_g4_depostions, total_g4_depostions); 
+    REGISTER_VAR_SCOPE(RegistrationScope::TrueParticle, total_g4_depostions, total_g4_depostions);
+
+    /**
+     * @brief Variable for the neutrino ID of the true particle.
+     * @details Index of the neutrino (in the MCTruth list) that produced the
+     * particle: -1 if it is not from a neutrino (e.g. a cosmic), 0 for the
+     * first neutrino, 1 for the second, etc. Compare with the interaction-level
+     * neutrino_id to tell whether a particle came from the same neutrino.
+     * @tparam T the type of particle (true only).
+     * @param p the particle to apply the variable on.
+     * @return the neutrino ID of the particle.
+     * @note This variable is only registered and valid for true particles.
+     */
+    template<class T>
+    double nu_id(const T & p)
+    {
+        return p.nu_id;
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::TrueParticle, nu_id, nu_id);
+
+    /**
+     * @brief Variable for the PDG code of the true particle.
+     * @tparam T the type of particle (true only).
+     * @param p the particle to apply the variable on.
+     * @return the PDG code of the particle.
+     * @note This variable is only registered and valid for true particles.
+     */
+    template<class T>
+    double pdg_code(const T & p)
+    {
+        return p.pdg_code;
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::TrueParticle, pdg_code, pdg_code);
+
+    /**
+     * @brief Variable for the PDG code of the true particle's parent.
+     * @tparam T the type of particle (true only).
+     * @param p the particle to apply the variable on.
+     * @return the PDG code of the parent particle.
+     * @note This variable is only registered and valid for true particles.
+     */
+    template<class T>
+    double parent_pdg_code(const T & p)
+    {
+        return p.parent_pdg_code;
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::TrueParticle, parent_pdg_code, parent_pdg_code);
+
+    /**
+     * @brief Variable for the PDG code of the true particle's ancestor (the
+     * primary particle its Geant4 ancestry traces back to).
+     * @tparam T the type of particle (true only).
+     * @param p the particle to apply the variable on.
+     * @return the PDG code of the ancestor particle.
+     * @note This variable is only registered and valid for true particles.
+     */
+    template<class T>
+    double ancestor_pdg_code(const T & p)
+    {
+        return p.ancestor_pdg_code;
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::TrueParticle, ancestor_pdg_code, ancestor_pdg_code);
 
     /**
      * @brief Variable for the total true energy deposited by the particle
