@@ -667,30 +667,15 @@ namespace cuts
     REGISTER_CUT_SCOPE(RegistrationScope::Both, fiducialize_cathode, fiducialize_cathode);
 
     template<class T>
-    bool fiducial_cut_osc(const T & obj)
+    bool fiducial_cut_icl(const T & obj)
     {
-        // Apply a cut to within 10 cm of the detector edge in x and y,
-        // 15 cm in upstream z, and 100 cm in downstream z.
-        if(context::current_detector == caf::Det_t::kSBND)
-        {
-            // Just the regular fiducial cut for SBND
-            return std::abs(obj.vertex[0]) < 190.0
-                && std::abs(obj.vertex[1]) < 190.0
-                && obj.vertex[2] > 10.0 && obj.vertex[2] < 450.0;
+        // Just the regular fiducial cut for SBND
+        return std::abs(obj.vertex[0]) < 180.0
+            && std::abs(obj.vertex[1]) < 180.0
+            && obj.vertex[2] > 25.0 && obj.vertex[2] < 450.0;
 
-        }
-        else if(context::current_detector == caf::Det_t::kICARUS)
-        {
-            // Regular fiducial cut for ICARUS, plus the dangling cable cut.
-            return std::abs(obj.vertex[0]) > 61.12 + 10.0 && std::abs(obj.vertex[0]) < 359.45 - 10.0
-                && obj.vertex[1] > -181.71 + 10.0 && obj.vertex[1] < 130.59 - 10.0
-                && obj.vertex[2] > -894.95 + 10.0 && obj.vertex[2] < 894.95 - 50.0
-                && avoid_icarus_dangling_cable(obj);
-        }
-        // Else, return true.
-        return true;
     }
-    REGISTER_CUT_SCOPE(RegistrationScope::Both, fiducial_cut_osc, fiducial_cut_osc);
+    REGISTER_CUT_SCOPE(RegistrationScope::Both, fiducial_cut_icl, fiducial_cut_icl);
 
     /**
      * @brief Apply a cut to veto the high-y, high-z region of SBND.

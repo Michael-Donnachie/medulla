@@ -311,6 +311,34 @@ namespace mctruth
     }
     REGISTER_VAR_SCOPE(RegistrationScope::MCTruth, nphotons_srtruth, nphotons_srtruth);
 
+
+
+    /**
+     * @brief Count of true primary photons above an energy threshold. Second version for a higher threshold if required. 
+     * @details Loops over `obj.prim` and counts PDG-22 particles whose kinetic
+     * energy (= total energy, since photons are massless) exceeds `params[0]`
+     * in MeV. Generator energies are stored in GeV.
+     * @tparam T the type of the object to apply the variable on.
+     * @param obj the SRTrueInteraction to apply the variable on.
+     * @param params threshold in MeV; defaults to 0 MeV.
+     * @return number of primary photons above threshold.
+     */
+    template<typename T>
+    double nphotons_srtruth_high(const T & obj, std::vector<double> params={0.0,})
+    {
+        int n(0);
+        for(const auto & p : obj.prim)
+        {
+            if(p.pdg == 22)
+            {
+                double ke = 1000. * p.genE; // MeV (massless)
+                if(ke >= params[0]) ++n;
+            }
+        }
+        return n;
+    }
+    REGISTER_VAR_SCOPE(RegistrationScope::MCTruth, nphotons_srtruth_high, nphotons_srtruth_high);
+
     /**
      * @brief Count of true primary electrons above a kinetic energy threshold.
      * @details Loops over `obj.prim` and counts PDG-11 particles whose kinetic
