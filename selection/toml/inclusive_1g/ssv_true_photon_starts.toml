@@ -1,0 +1,101 @@
+# True leading / sub-leading photon positions for the NC second shower veto selection.
+#
+# One tree, reco_one_NC_photon_starts, with the same cuts as reco_one_NC_gore in
+# second_shower_veto.toml. The photon BDT, backdirt and second shower veto are applied in
+# Python, so merge this tree onto the final selection on (Run, Subrun, Evt, reco_interaction_id)
+# (shower_veto.SELECTED_KEY).
+#
+# Question: in the ">1 gamma" background (true_photon_multiplicity > 1), does the second photon
+# convert in the detector, or does it escape / get absorbed before converting?
+#
+# The photons are the two that true_photon_multiplicity counts: primary, PID photon, ranked by KE
+# (selectors leading_primary_photon and sub_leading_primary_photon). For each one:
+#   start_position_*   where the photon was created (the neutrino vertex, or the pi0 decay point)
+#   start_*            SPINE start point: the first energy deposition, i.e. where it converted
+#                      (or Compton scattered). Not meaningful if the photon deposited nothing.
+#   end_position_*     where the Geant4 photon track ended (conversion, absorption, or leaving the world)
+#   total_g4_depostions  true energy it deposited in the active volume (0 = never seen)
+#   ke, parent_pdg_code  (111 = from a pi0)
+# Conversion distance = |start - start_position|. Photons below 20 MeV are not counted by
+# photon_multiplicity; the sub-leading branches are NaN (kNoMatchValue) when there is only one primary photon.
+
+[parameters]
+photon_threshold = 20.0
+electron_threshold = 10.0
+muon_threshold = 25.0
+pion_threshold = 25.0
+proton_threshold = 25.0
+mctruth_threshold = 0.0
+
+[general]
+output = "/exp/sbnd/data/users/mdonnach/medulla_produce/inclusive_1g/complete_v1/ssv_true_photon_starts"   # medulla appends .root
+primfn = "default_primary_classification"
+pidfn = "default_pid"
+fsthresh = [
+    "@photon_threshold",
+    "@electron_threshold",
+    "@muon_threshold",
+    "@pion_threshold",
+    "@proton_threshold",
+]
+
+# Only the neutrino MC: the >1 gamma category comes after cosmic and dirt in the category order,
+# so neither the dirt nor the off-beam sample can contribute to it.
+[[include_samples]]
+file = "common/osc.toml"
+keys = [
+    "sbnd_ar23p_mc5e18",
+]
+enable = [
+    "sbnd_ar23p_mc5e18",
+]
+
+[[tree]]  # same cuts as reco_one_NC_gore (second_shower_veto.toml)
+name = "reco_one_NC_photon_starts"
+sim_only = true
+add_systematics = false
+mode = "reco"
+cut = [
+    { name = "single_gore_observed_cut",                type = "reco",  parameters = [ "@photon_threshold"  ] },
+    { name = "no_muons",                                type = "reco",  parameters = [ "@muon_threshold" ]},
+    { name = "fiducial_cut_icl",                        type = "reco"},
+    { name = "valid_flashmatch",                        type = "reco"},
+    { name = "containment_cut",                         type = "reco"},
+]
+branch = [
+    # join keys (Run, Subrun, Evt are always written)
+    { name = "interaction_id",          type = "reco"},
+    { name = "neutrino_id",             type = "true"},
+
+    # to check the >1 gamma category
+    { name = "photon_multiplicity",     type = "true", parameters = [ "@photon_threshold" ]},
+    { name = "npi0s_srtruth",           type = "mctruth", parameters = [ "@mctruth_threshold" ]},
+
+    # true leading primary photon
+    { name = "ke",                      type = "true_particle", selector = "leading_primary_photon"},
+    { name = "parent_pdg_code",         type = "true_particle", selector = "leading_primary_photon"},
+    { name = "total_g4_depostions",     type = "true_particle", selector = "leading_primary_photon"},
+    { name = "start_position_x",        type = "true_particle", selector = "leading_primary_photon"},
+    { name = "start_position_y",        type = "true_particle", selector = "leading_primary_photon"},
+    { name = "start_position_z",        type = "true_particle", selector = "leading_primary_photon"},
+    { name = "start_x",                 type = "true_particle", selector = "leading_primary_photon"},
+    { name = "start_y",                 type = "true_particle", selector = "leading_primary_photon"},
+    { name = "start_z",                 type = "true_particle", selector = "leading_primary_photon"},
+    { name = "end_position_x",          type = "true_particle", selector = "leading_primary_photon"},
+    { name = "end_position_y",          type = "true_particle", selector = "leading_primary_photon"},
+    { name = "end_position_z",          type = "true_particle", selector = "leading_primary_photon"},
+
+    # true sub-leading primary photon
+    { name = "ke",                      type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "parent_pdg_code",         type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "total_g4_depostions",     type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "start_position_x",        type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "start_position_y",        type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "start_position_z",        type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "start_x",                 type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "start_y",                 type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "start_z",                 type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "end_position_x",          type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "end_position_y",          type = "true_particle", selector = "sub_leading_primary_photon"},
+    { name = "end_position_z",          type = "true_particle", selector = "sub_leading_primary_photon"},
+]

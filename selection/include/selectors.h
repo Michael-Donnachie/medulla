@@ -873,6 +873,45 @@ namespace selectors
     REGISTER_SELECTOR(leading_primary_photon, leading_primary_photon);
 
     /**
+     * @brief Finds the index corresponding to the sub-leading primary photon.
+     * @details The primary photon with the second-highest kinetic energy,
+     * using the same definition as @ref photon_multiplicity (PID photon and
+     * primary). Together with @ref leading_primary_photon this picks the two
+     * photons counted by photon_multiplicity, in KE order.
+     * @tparam T the type of interaction (true or reco).
+     * @param obj the interaction to operate on.
+     * @return the index of the sub-leading primary photon, or kNoMatch if
+     * there are fewer than two primary photons.
+     */
+    template<class T>
+    size_t sub_leading_primary_photon(const T & obj)
+    {
+        double leading_ke(0), sub_leading_ke(0);
+        size_t index_l(kNoMatch), index_s(kNoMatch);
+        for(size_t i(0); i < obj.particles.size(); ++i)
+        {
+            const auto & p = obj.particles[i];
+            if(pvars::pid(p) != pvars::kPhoton || !pvars::primary_classification(p))
+                continue;
+            double energy(pvars::ke(p));
+            if(energy > leading_ke)
+            {
+                sub_leading_ke = leading_ke;
+                index_s = index_l;
+                leading_ke = energy;
+                index_l = i;
+            }
+            else if(energy > sub_leading_ke)
+            {
+                sub_leading_ke = energy;
+                index_s = i;
+            }
+        }
+        return index_s;
+    }
+    REGISTER_SELECTOR(sub_leading_primary_photon, sub_leading_primary_photon);
+
+    /**
      * @brief Finds the index corresponding to the leading primary electron.
      * @tparam T the type of interaction (true or reco).
      * @param obj the interaction to operate on.

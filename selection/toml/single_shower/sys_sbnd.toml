@@ -11,6 +11,21 @@ histogram_destination = 'variations/'
 weight_clip = [0.0, 10.0]
 store_genie_evt_rec = true
 
+[[tree]]
+origin = "events/cv/reco_one_CC_gore"
+destination = "events/cv/"
+name = "reco_one_CC_gores"
+action = "add_weights"
+table_types = [ "multisim", "multisigma",]
+
+[[tree]]
+origin = "events/cv/reco_one_NC_gore"
+destination = "events/cv/"
+name = "reco_one_NC_gore"
+action = "add_weights"
+table_types = [ "multisim", "multisigma",]
+
+
 [[sysvar]]
 name = "reco_leading_observed_shower_ke"
 bins = [20, 0, 1000]   # MeV; adjust to your range

@@ -241,6 +241,19 @@ namespace mctruth
     REGISTER_VAR_SCOPE(RegistrationScope::MCTruth, interaction_type, interaction_type);
 
     /**
+     * @brief Variable for the GENIE resonance number of the interaction.
+     * @details Taken directly from GENIE's Resonance_t enumeration:
+     * 0 = P33(1232) (the Delta), 1 = S11(1535), 2 = D13(1520), ... up to
+     * 17 = F17(1970). Non-resonant interactions carry kNoResonance (-1).
+     * @tparam T the type of the object to apply the variable on.
+     * @param obj the SRTrueInteraction to apply the variable on.
+     * @return the GENIE resonance number.
+     */
+    template<typename T>
+        double resnum(const T & obj) { return obj.resnum; }
+    REGISTER_VAR_SCOPE(RegistrationScope::MCTruth, resnum, resnum);
+
+    /**
      * @brief Variable for the true off-axis angle of the neutrino.
      * @details This variable is intended to provide the true off-axis angle of
      * the parent neutrino that produced the interaction. The off-axis angle is
@@ -354,7 +367,7 @@ namespace mctruth
         int n(0);
         for(const auto & p : obj.prim)
         {
-            if(p.pdg == 11)
+            if(std::abs(p.pdg) == 11)
             {
                 double ke = 1000. * (p.genE - ELECTRON_MASS/1000.); // MeV
                 if(ke >= params[0]) ++n;
@@ -379,7 +392,7 @@ namespace mctruth
         int n(0);
         for(const auto & p : obj.prim)
         {
-            if(p.pdg == 13)
+            if(std::abs(p.pdg) == 13)
             {
                 double ke = 1000. * (p.genE - MUON_MASS/1000.); // MeV
                 if(ke >= params[0]) ++n;
@@ -479,7 +492,7 @@ namespace mctruth
         int n(0);
         for(const auto & p : obj.prim)
         {
-            if(p.pdg == 2212)
+            if(std::abs(p.pdg) == 2212)
             {
                 double ke = 1000. * (p.genE - PROTON_MASS/1000.); // MeV
                 if(ke >= params[0]) ++n;

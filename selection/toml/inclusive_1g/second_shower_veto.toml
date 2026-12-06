@@ -2,11 +2,13 @@
 #
 # Four trees from the same pass over the files (used by analysis/second_shower_veto.ipynb):
 #   single_photon_true  the true signal interactions (efficiency denominator), as in inclisive1g_v1.toml.
+#                    The shower branches describe the leading true PHOTON (true_/reco_leading_photon_*).
 #   reco_interactions   (tree C) every reco interaction's id and vertex, so the photon/electron
 #                    classifier can be given each candidate's own interaction vertex.
 #   reco_one_gore    (tree A) the selected single-gOre interactions, with the leading gOre's
 #                    first interaction point (FIP) >= fiducial_margin from every wall and
-#                    start z < fip_z_max.
+#                    start z < fip_z_max. The shower branches describe the leading gOre
+#                    (reco_/true_leading_gore_*).
 #   veto_candidates  (tree B) one row per shower-like reco particle (photon/electron PID or
 #                    shower semantic type, KE >= candidate_ke_min) in EVERY reco interaction,
 #                    with no interaction cuts, plus the truth of the true particle it is
@@ -26,10 +28,10 @@ proton_threshold = 25.0
 mctruth_threshold = 0.0     # KE threshold (MeV) for the GENIE-level *_srtruth counters
 fiducial_margin = 20.0      # leading gOre FIP must be at least this far (cm) from every wall
 fip_z_max = 450.0           # and have start z below this (cm)
-candidate_ke_min = 0.0      # KE threshold (MeV) for a veto candidate shower
+candidate_ke_min = 20.0      # KE threshold (MeV) for a veto candidate shower
 
 [general]
-output = "/exp/sbnd/data/users/mdonnach/medulla_produce/inclusive_1g/second_shower_veto/small_old_5e18"   # medulla appends .root
+output = "/exp/sbnd/data/users/mdonnach/medulla_produce/inclusive_1g/complete_v1/small_old_5e18"   # medulla appends .root
 primfn = "default_primary_classification"
 pidfn = "default_pid"
 fsthresh = [
@@ -56,7 +58,7 @@ enable = [
 
 #[[sample]]
 #name = "simulation"
-#path = "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc5e18/input*-reweighted.flat.caf.root"
+#ath = "/pnfs/sbnd/persistent/users/mueller/MCP2025B/simulation/mc5e18/input*-reweighted.flat.caf.root"
 #ismc = true
 #disable = false # Optional: default = falses
 
@@ -80,6 +82,7 @@ branch = [
     { name = "cc",                             type = "mctruth" },
     { name = "interaction_mode",               type = "mctruth" },
     { name = "interaction_type",               type = "mctruth" },
+    { name = "resnum",                         type = "mctruth" },   # GENIE resonance: -1 none, 0 Delta(1232), >=1 higher N*/Delta*
     { name = "neutrino_energy",                type = "mctruth" },
     { name = "neutrino_id",                    type = "true" },
     { name = "nelectrons_srtruth",       type = "mctruth", parameters = [ "@mctruth_threshold" ]},
@@ -89,7 +92,7 @@ branch = [
     { name = "netas_srtruth",            type = "mctruth", parameters = [ "@mctruth_threshold" ]},
     { name = "nprotons_srtruth",         type = "mctruth", parameters = [ "@mctruth_threshold" ]},
     { name = "nphotons_srtruth",         type = "mctruth", parameters = [ "@mctruth_threshold" ]},
-    { name = "nphotons_srtruth_high",           type = "mctruth", parameters = [ "@photon_threshold" ]},
+    { name = "nphotons_srtruth_high",          type = "mctruth", parameters = [ "@photon_threshold" ]},
 
     #interaction
     { name = "interaction_id",                          type = "both"},
@@ -100,8 +103,9 @@ branch = [
     { name = "muon_multiplicity",             type = "both", parameters = ["@muon_threshold"]},
     { name = "neutrino",                                type = "true"},
     { name = "is_dirt" ,                                type = "true"},
+    { name = "leading_muon_vertex_gap",                 type = "both"},
     #positioning
-    { name = "vertex_x",                                type = "both"},    
+    { name = "vertex_x",                                type = "both"},
     { name = "vertex_y",                                type = "both"},
     { name = "vertex_z",                                type = "both"},
     { name = "dpT",                                     type = "both"},
@@ -121,37 +125,39 @@ branch = [
     { name = "no_charged_pions_inclusive",              type = "true", parameters = [ "@pion_threshold" ]},
     { name = "no_muon_inclusive",                       type = "true", parameters = [ "@muon_threshold" ]},
 
-    
-    #leading shower
+
+    #leading photon
     #energy
-    { name = "primary_classification", type="both_particle",    selector = "leading_gore"},
-    { name = "ke",                  type = "both_particle",     selector = "leading_gore" },
-    { name = "p",                   type = "both_particle",     selector = "leading_gore"},
-    { name = "px",                  type = "both_particle",     selector = "leading_gore"},
-    { name = "py",                  type = "both_particle",     selector = "leading_gore"},
-    { name = "pz",                  type = "both_particle",     selector = "leading_gore"},
-    { name = "start_dedx",          type = "reco_particle",     selector = "leading_gore"},
+    { name = "primary_classification", type="both_particle",    selector = "leading_photon"},
+    { name = "primary_softmax",     type="reco_particle",       selector = "leading_photon"},
+    { name = "ke",                  type = "both_particle",     selector = "leading_photon" },
+    { name = "p",                   type = "both_particle",     selector = "leading_photon"},
+    { name = "px",                  type = "both_particle",     selector = "leading_photon"},
+    { name = "py",                  type = "both_particle",     selector = "leading_photon"},
+    { name = "pz",                  type = "both_particle",     selector = "leading_photon"},
+    { name = "start_dedx",          type = "reco_particle",     selector = "leading_photon"},
     #positioning
-    { name = "start_x",             type = "both_particle",     selector = "leading_gore" },
-    { name = "start_y",             type = "both_particle",     selector = "leading_gore" },
-    { name = "start_z",             type = "both_particle",     selector = "leading_gore" },
-    { name = "end_x",               type = "both_particle",     selector = "leading_gore" },
-    { name = "end_y",               type = "both_particle",     selector = "leading_gore" },
-    { name = "end_z",               type = "both_particle",     selector = "leading_gore" },
-    { name = "start_dir_x",         type = "both_particle",     selector = "leading_gore" },
-    { name = "start_dir_y",         type = "both_particle",     selector = "leading_gore" },
-    { name = "start_dir_z",         type = "both_particle",     selector = "leading_gore" },
+    { name = "start_x",             type = "both_particle",     selector = "leading_photon" },
+    { name = "start_y",             type = "both_particle",     selector = "leading_photon" },
+    { name = "start_z",             type = "both_particle",     selector = "leading_photon" },
+    { name = "end_x",               type = "both_particle",     selector = "leading_photon" },
+    { name = "end_y",               type = "both_particle",     selector = "leading_photon" },
+    { name = "end_z",               type = "both_particle",     selector = "leading_photon" },
+    { name = "start_dir_x",         type = "both_particle",     selector = "leading_photon" },
+    { name = "start_dir_y",         type = "both_particle",     selector = "leading_photon" },
+    { name = "start_dir_z",         type = "both_particle",     selector = "leading_photon" },
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_photon" },
     #shape
-    { name = "number_fragments",    type ="both_particle",      selector = "leading_gore"},
-    { name = "start_straightness",  type = "reco_particle",     selector = "leading_gore"},
-    { name = "axial_spread",        type = "reco_particle",     selector = "leading_gore"},
-    { name = "directional_spread",  type = "reco_particle",     selector = "leading_gore"},
-    { name = "vertex_distance",     type = "reco_particle",     selector = "leading_gore"},
+    { name = "number_fragments",    type ="both_particle",      selector = "leading_photon"},
+    { name = "start_straightness",  type = "reco_particle",     selector = "leading_photon"},
+    { name = "axial_spread",        type = "reco_particle",     selector = "leading_photon"},
+    { name = "directional_spread",  type = "reco_particle",     selector = "leading_photon"},
+    { name = "vertex_distance",     type = "reco_particle",     selector = "leading_photon"},
     #identifiers
-    { name = "semantic_type",       type ="both_particle",      selector = "leading_gore"},
-    { name = "photon_softmax",      type = "reco_particle",     selector = "leading_gore"},
-    { name = "electron_softmax",    type = "reco_particle",     selector = "leading_gore"},
-    { name = "pid",                 type = "both_particle",     selector = "leading_gore"},
+    { name = "semantic_type",       type ="both_particle",      selector = "leading_photon"},
+    { name = "photon_softmax",      type = "reco_particle",     selector = "leading_photon"},
+    { name = "electron_softmax",    type = "reco_particle",     selector = "leading_photon"},
+    { name = "pid",                 type = "both_particle",     selector = "leading_photon"},
 
 
     #leading proton / muon / charged pion
@@ -159,17 +165,24 @@ branch = [
     { name = "ke",                  type = "both_particle",     selector = "leading_muon"},
     { name = "ke",                  type = "both_particle",     selector = "leading_pion"},
     { name = "pion_softmax",        type = "reco_particle",     selector = "leading_pion"},
-    { name = "muon_softmax",        type = "reco_particle",     selector = "leading_pion"},    
+    { name = "muon_softmax",        type = "reco_particle",     selector = "leading_pion"},
     { name = "pion_softmax",        type = "reco_particle",     selector = "leading_muon"},
     { name = "muon_softmax",        type = "reco_particle",     selector = "leading_muon"},
     { name = "length",              type = "both_particle",     selector = "leading_pion"},
     { name = "length",              type = "both_particle",     selector = "leading_muon"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_muon"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_pion"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_proton"},
+    #muon quality (mu/pi separation)
+    { name = "containment",         type = "both_particle",     selector = "leading_muon"},
+    { name = "mcs_csda_diff",       type = "both_particle",     selector = "leading_muon"},
+    { name = "calo_csda_diff",      type = "both_particle",     selector = "leading_muon"},
 ]
 
 [[tree]]  # Signal definition (copied from inclisive1g_v1.toml): denominator of the efficiency
 name = "CC_single_photon_true"
 sim_only = true
-add_systematics = false
+add_systematics = true
 mode = "true"
 cut = [
     { name = "single_photon",               type = "true",    parameters = [ "@photon_threshold"  ] },
@@ -186,6 +199,7 @@ branch = [
     { name = "cc",                             type = "mctruth" },
     { name = "interaction_mode",               type = "mctruth" },
     { name = "interaction_type",               type = "mctruth" },
+    { name = "resnum",                         type = "mctruth" },   # GENIE resonance: -1 none, 0 Delta(1232), >=1 higher N*/Delta*
     { name = "neutrino_energy",                type = "mctruth" },
     { name = "neutrino_id",                    type = "true" },
     { name = "nelectrons_srtruth",       type = "mctruth", parameters = [ "@mctruth_threshold" ]},
@@ -206,8 +220,9 @@ branch = [
     { name = "muon_multiplicity",             type = "both", parameters = ["@muon_threshold"]},
     { name = "neutrino",                                type = "true"},
     { name = "is_dirt" ,                                type = "true"},
+    { name = "leading_muon_vertex_gap",                 type = "both"},
     #positioning
-    { name = "vertex_x",                                type = "both"},    
+    { name = "vertex_x",                                type = "both"},
     { name = "vertex_y",                                type = "both"},
     { name = "vertex_z",                                type = "both"},
     { name = "dpT",                                     type = "both"},
@@ -227,37 +242,39 @@ branch = [
     { name = "no_charged_pions_inclusive",              type = "true", parameters = [ "@pion_threshold" ]},
     { name = "no_muon_inclusive",                       type = "true", parameters = [ "@muon_threshold" ]},
 
-    
-    #leading shower
+
+    #leading photon
     #energy
-    { name = "primary_classification", type="both_particle",    selector = "leading_gore"},
-    { name = "ke",                  type = "both_particle",     selector = "leading_gore" },
-    { name = "p",                   type = "both_particle",     selector = "leading_gore"},
-    { name = "px",                  type = "both_particle",     selector = "leading_gore"},
-    { name = "py",                  type = "both_particle",     selector = "leading_gore"},
-    { name = "pz",                  type = "both_particle",     selector = "leading_gore"},
-    { name = "start_dedx",          type = "reco_particle",     selector = "leading_gore"},
+    { name = "primary_classification", type="both_particle",    selector = "leading_photon"},
+    { name = "primary_softmax",     type="reco_particle",       selector = "leading_photon"},
+    { name = "ke",                  type = "both_particle",     selector = "leading_photon" },
+    { name = "p",                   type = "both_particle",     selector = "leading_photon"},
+    { name = "px",                  type = "both_particle",     selector = "leading_photon"},
+    { name = "py",                  type = "both_particle",     selector = "leading_photon"},
+    { name = "pz",                  type = "both_particle",     selector = "leading_photon"},
+    { name = "start_dedx",          type = "reco_particle",     selector = "leading_photon"},
     #positioning
-    { name = "start_x",             type = "both_particle",     selector = "leading_gore" },
-    { name = "start_y",             type = "both_particle",     selector = "leading_gore" },
-    { name = "start_z",             type = "both_particle",     selector = "leading_gore" },
-    { name = "end_x",               type = "both_particle",     selector = "leading_gore" },
-    { name = "end_y",               type = "both_particle",     selector = "leading_gore" },
-    { name = "end_z",               type = "both_particle",     selector = "leading_gore" },
-    { name = "start_dir_x",         type = "both_particle",     selector = "leading_gore" },
-    { name = "start_dir_y",         type = "both_particle",     selector = "leading_gore" },
-    { name = "start_dir_z",         type = "both_particle",     selector = "leading_gore" },
+    { name = "start_x",             type = "both_particle",     selector = "leading_photon" },
+    { name = "start_y",             type = "both_particle",     selector = "leading_photon" },
+    { name = "start_z",             type = "both_particle",     selector = "leading_photon" },
+    { name = "end_x",               type = "both_particle",     selector = "leading_photon" },
+    { name = "end_y",               type = "both_particle",     selector = "leading_photon" },
+    { name = "end_z",               type = "both_particle",     selector = "leading_photon" },
+    { name = "start_dir_x",         type = "both_particle",     selector = "leading_photon" },
+    { name = "start_dir_y",         type = "both_particle",     selector = "leading_photon" },
+    { name = "start_dir_z",         type = "both_particle",     selector = "leading_photon" },
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_photon" },
     #shape
-    { name = "number_fragments",    type ="both_particle",      selector = "leading_gore"},
-    { name = "start_straightness",  type = "reco_particle",     selector = "leading_gore"},
-    { name = "axial_spread",        type = "reco_particle",     selector = "leading_gore"},
-    { name = "directional_spread",  type = "reco_particle",     selector = "leading_gore"},
-    { name = "vertex_distance",     type = "reco_particle",     selector = "leading_gore"},
+    { name = "number_fragments",    type ="both_particle",      selector = "leading_photon"},
+    { name = "start_straightness",  type = "reco_particle",     selector = "leading_photon"},
+    { name = "axial_spread",        type = "reco_particle",     selector = "leading_photon"},
+    { name = "directional_spread",  type = "reco_particle",     selector = "leading_photon"},
+    { name = "vertex_distance",     type = "reco_particle",     selector = "leading_photon"},
     #identifiers
-    { name = "semantic_type",       type ="both_particle",      selector = "leading_gore"},
-    { name = "photon_softmax",      type = "reco_particle",     selector = "leading_gore"},
-    { name = "electron_softmax",    type = "reco_particle",     selector = "leading_gore"},
-    { name = "pid",                 type = "both_particle",     selector = "leading_gore"},
+    { name = "semantic_type",       type ="both_particle",      selector = "leading_photon"},
+    { name = "photon_softmax",      type = "reco_particle",     selector = "leading_photon"},
+    { name = "electron_softmax",    type = "reco_particle",     selector = "leading_photon"},
+    { name = "pid",                 type = "both_particle",     selector = "leading_photon"},
 
 
     #leading proton / muon / charged pion
@@ -265,18 +282,25 @@ branch = [
     { name = "ke",                  type = "both_particle",     selector = "leading_muon"},
     { name = "ke",                  type = "both_particle",     selector = "leading_pion"},
     { name = "pion_softmax",        type = "reco_particle",     selector = "leading_pion"},
-    { name = "muon_softmax",        type = "reco_particle",     selector = "leading_pion"},    
+    { name = "muon_softmax",        type = "reco_particle",     selector = "leading_pion"},
     { name = "pion_softmax",        type = "reco_particle",     selector = "leading_muon"},
     { name = "muon_softmax",        type = "reco_particle",     selector = "leading_muon"},
     { name = "length",              type = "both_particle",     selector = "leading_pion"},
     { name = "length",              type = "both_particle",     selector = "leading_muon"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_muon"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_pion"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_proton"},
+    #muon quality (mu/pi separation)
+    { name = "containment",         type = "both_particle",     selector = "leading_muon"},
+    { name = "mcs_csda_diff",       type = "both_particle",     selector = "leading_muon"},
+    { name = "calo_csda_diff",      type = "both_particle",     selector = "leading_muon"},
 ]
 
 
 [[tree]]  # A: exactly one gOre, leading gOre FIP fiducial (20 cm from each wall, z < 450 cm)
 name = "reco_one_CC_gore"
 sim_only = false
-add_systematics = false
+add_systematics = true
 mode = "reco"
 cut = [
     { name = "single_gore_observed_cut",              type = "reco",  parameters = [ "@photon_threshold"  ] },
@@ -291,6 +315,7 @@ branch = [
     { name = "cc",                             type = "mctruth" },
     { name = "interaction_mode",               type = "mctruth" },
     { name = "interaction_type",               type = "mctruth" },
+    { name = "resnum",                         type = "mctruth" },   # GENIE resonance: -1 none, 0 Delta(1232), >=1 higher N*/Delta*
     { name = "neutrino_energy",                type = "mctruth" },
     { name = "neutrino_id",                    type = "true" },
     { name = "nelectrons_srtruth",       type = "mctruth", parameters = [ "@mctruth_threshold" ]},
@@ -305,14 +330,16 @@ branch = [
     #interaction
     { name = "interaction_id",                          type = "both"},
     { name = "photon_multiplicity",           type = "both", parameters = [ "@photon_threshold" ]},
+    { name = "primary_softmax",     type="reco_particle",       selector = "leading_gore"},
     { name = "electron_multiplicity",         type = "both", parameters = ["@electron_threshold"]},
     { name = "pion_multiplicity",             type = "both", parameters = [ "@pion_threshold" ]},
     { name = "proton_multiplicity",           type = "both", parameters = [ "@proton_threshold" ]},
     { name = "muon_multiplicity",             type = "both", parameters = ["@muon_threshold"]},
     { name = "neutrino",                                type = "true"},
     { name = "is_dirt" ,                                type = "true"},
+    { name = "leading_muon_vertex_gap",                 type = "both"},
     #positioning
-    { name = "vertex_x",                                type = "both"},    
+    { name = "vertex_x",                                type = "both"},
     { name = "vertex_y",                                type = "both"},
     { name = "vertex_z",                                type = "both"},
     { name = "dpT",                                     type = "both"},
@@ -332,7 +359,7 @@ branch = [
     { name = "no_charged_pions_inclusive",              type = "true", parameters = [ "@pion_threshold" ]},
     { name = "no_muon_inclusive",                       type = "true", parameters = [ "@muon_threshold" ]},
 
-    
+
     #leading shower
     #energy
     { name = "primary_classification", type="both_particle",    selector = "leading_gore"},
@@ -352,6 +379,7 @@ branch = [
     { name = "start_dir_x",         type = "both_particle",     selector = "leading_gore" },
     { name = "start_dir_y",         type = "both_particle",     selector = "leading_gore" },
     { name = "start_dir_z",         type = "both_particle",     selector = "leading_gore" },
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_gore" },
     #shape
     { name = "number_fragments",    type ="both_particle",      selector = "leading_gore"},
     { name = "start_straightness",  type = "reco_particle",     selector = "leading_gore"},
@@ -363,6 +391,7 @@ branch = [
     { name = "photon_softmax",      type = "reco_particle",     selector = "leading_gore"},
     { name = "electron_softmax",    type = "reco_particle",     selector = "leading_gore"},
     { name = "pid",                 type = "both_particle",     selector = "leading_gore"},
+    { name = "id",                  type = "reco_particle",     selector = "leading_gore"},   # reco_leading_gore_id: matches the selected shower to its veto_candidates row
 
 
     #leading proton / muon / charged pion
@@ -370,11 +399,18 @@ branch = [
     { name = "ke",                  type = "both_particle",     selector = "leading_muon"},
     { name = "ke",                  type = "both_particle",     selector = "leading_pion"},
     { name = "pion_softmax",        type = "reco_particle",     selector = "leading_pion"},
-    { name = "muon_softmax",        type = "reco_particle",     selector = "leading_pion"},    
+    { name = "muon_softmax",        type = "reco_particle",     selector = "leading_pion"},
     { name = "pion_softmax",        type = "reco_particle",     selector = "leading_muon"},
     { name = "muon_softmax",        type = "reco_particle",     selector = "leading_muon"},
     { name = "length",              type = "both_particle",     selector = "leading_pion"},
     { name = "length",              type = "both_particle",     selector = "leading_muon"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_muon"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_pion"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_proton"},
+    #muon quality (mu/pi separation)
+    { name = "containment",         type = "both_particle",     selector = "leading_muon"},
+    { name = "mcs_csda_diff",       type = "both_particle",     selector = "leading_muon"},
+    { name = "calo_csda_diff",      type = "both_particle",     selector = "leading_muon"},
 ]
 
 [[tree]]  # A: exactly one gOre, leading gOre FIP fiducial (20 cm from each wall, z < 450 cm)
@@ -394,6 +430,7 @@ branch = [
     { name = "cc",                             type = "mctruth" },
     { name = "interaction_mode",               type = "mctruth" },
     { name = "interaction_type",               type = "mctruth" },
+    { name = "resnum",                         type = "mctruth" },   # GENIE resonance: -1 none, 0 Delta(1232), >=1 higher N*/Delta*
     { name = "neutrino_energy",                type = "mctruth" },
     { name = "neutrino_id",                    type = "true" },
     { name = "nelectrons_srtruth",       type = "mctruth", parameters = [ "@mctruth_threshold" ]},
@@ -414,8 +451,9 @@ branch = [
     { name = "muon_multiplicity",             type = "both", parameters = ["@muon_threshold"]},
     { name = "neutrino",                                type = "true"},
     { name = "is_dirt" ,                                type = "true"},
+    { name = "leading_muon_vertex_gap",                 type = "both"},
     #positioning
-    { name = "vertex_x",                                type = "both"},    
+    { name = "vertex_x",                                type = "both"},
     { name = "vertex_y",                                type = "both"},
     { name = "vertex_z",                                type = "both"},
     { name = "dpT",                                     type = "both"},
@@ -435,10 +473,11 @@ branch = [
     { name = "no_charged_pions_inclusive",              type = "true", parameters = [ "@pion_threshold" ]},
     { name = "no_muon_inclusive",                       type = "true", parameters = [ "@muon_threshold" ]},
 
-    
+
     #leading shower
     #energy
     { name = "primary_classification", type="both_particle",    selector = "leading_gore"},
+    { name = "primary_softmax",     type="reco_particle",       selector = "leading_gore"},
     { name = "ke",                  type = "both_particle",     selector = "leading_gore" },
     { name = "p",                   type = "both_particle",     selector = "leading_gore"},
     { name = "px",                  type = "both_particle",     selector = "leading_gore"},
@@ -455,6 +494,7 @@ branch = [
     { name = "start_dir_x",         type = "both_particle",     selector = "leading_gore" },
     { name = "start_dir_y",         type = "both_particle",     selector = "leading_gore" },
     { name = "start_dir_z",         type = "both_particle",     selector = "leading_gore" },
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_gore" },
     #shape
     { name = "number_fragments",    type ="both_particle",      selector = "leading_gore"},
     { name = "start_straightness",  type = "reco_particle",     selector = "leading_gore"},
@@ -466,6 +506,7 @@ branch = [
     { name = "photon_softmax",      type = "reco_particle",     selector = "leading_gore"},
     { name = "electron_softmax",    type = "reco_particle",     selector = "leading_gore"},
     { name = "pid",                 type = "both_particle",     selector = "leading_gore"},
+    { name = "id",                  type = "reco_particle",     selector = "leading_gore"},   # reco_leading_gore_id: matches the selected shower to its veto_candidates row
 
 
     #leading proton / muon / charged pion
@@ -473,11 +514,18 @@ branch = [
     { name = "ke",                  type = "both_particle",     selector = "leading_muon"},
     { name = "ke",                  type = "both_particle",     selector = "leading_pion"},
     { name = "pion_softmax",        type = "reco_particle",     selector = "leading_pion"},
-    { name = "muon_softmax",        type = "reco_particle",     selector = "leading_pion"},    
+    { name = "muon_softmax",        type = "reco_particle",     selector = "leading_pion"},
     { name = "pion_softmax",        type = "reco_particle",     selector = "leading_muon"},
     { name = "muon_softmax",        type = "reco_particle",     selector = "leading_muon"},
     { name = "length",              type = "both_particle",     selector = "leading_pion"},
     { name = "length",              type = "both_particle",     selector = "leading_muon"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_muon"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_pion"},
+    { name = "polar_angle",         type = "both_particle",     selector = "leading_proton"},
+    #muon quality (mu/pi separation)
+    { name = "containment",         type = "both_particle",     selector = "leading_muon"},
+    { name = "mcs_csda_diff",       type = "both_particle",     selector = "leading_muon"},
+    { name = "calo_csda_diff",      type = "both_particle",     selector = "leading_muon"},
 ]
 
 [[tree]]  # B: every shower-like reco particle in every reco interaction (no interaction cuts)

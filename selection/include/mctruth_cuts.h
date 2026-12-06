@@ -175,7 +175,7 @@ namespace mctruth
         int count(0);
         for(const auto & p : obj.prim)
         {
-            if(p.pdg == 2212)
+            if(std::abs(p.pdg) == 2212)
             {
                 double ke = 1000. * (p.genE - (PROTON_MASS/1000.));
                 if(ke >= params[0])
