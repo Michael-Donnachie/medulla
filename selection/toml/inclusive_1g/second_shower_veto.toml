@@ -65,7 +65,7 @@ enable = [
 [[tree]]  # Signal definition (copied from inclisive1g_v1.toml): denominator of the efficiency
 name = "NC_single_photon_true"
 sim_only = true
-add_systematics = false
+add_systematics = true
 mode = "true"
 cut = [
     { name = "single_photon",               type = "true",  parameters = [ "@photon_threshold"  ] },
@@ -416,7 +416,7 @@ branch = [
 [[tree]]  # A: exactly one gOre, leading gOre FIP fiducial (20 cm from each wall, z < 450 cm)
 name = "reco_one_NC_gore"
 sim_only = false
-add_systematics = false
+add_systematics = true
 mode = "reco"
 cut = [
     { name = "single_gore_observed_cut",                type = "reco",  parameters = [ "@photon_threshold"  ] },
